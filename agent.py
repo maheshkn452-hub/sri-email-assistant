@@ -27,8 +27,8 @@ SCOPES = [
 ]
 
 MODELS = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
 ]
 
 POLL_INTERVAL_SECONDS = 15
