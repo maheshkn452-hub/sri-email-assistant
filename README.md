@@ -26,6 +26,21 @@ Hosted on Render and kept continuously awake via 1-minute HTTP health checks fro
 3. **LLM response generation:** Routes legitimate unread messages to `gemini-3.5-flash` (with built-in model fallbacks) to generate accurate, context-aware email replies.
 4. **Permanent OAuth 2.0 authentication:** Runs in Google Cloud **Production** mode with 2-Step Verification enabled so the OAuth refresh token never hits the 7-day Testing expiration limit.
 
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[cron-job.org<br/>Every 1 min HTTP Ping] -->|GET /| B[Render Web Service<br/>Docker Health Server :7860]
+    B -->|Instant Trigger| C{threading.Lock}
+    D[Background Polling Thread<br/>Every 15 seconds] -->|Scheduled Trigger| C
+    C -->|Safe Execution| E[Gmail API<br/>OAuth 2.0 Production Token]
+    E -->|Fetch Unread Emails| F{Filter & Safety Checks}
+    F -->|no-reply / Security Alert / Loop| G[Skip & Mark Logged]
+    F -->|Prompt Injection Check Passed| H[Google Gemini API<br/>gemini-3.5-flash + Fallbacks]
+    H -->|Generate Context-Aware Reply| I[Gmail API<br/>Send / Draft Reply]
+    I --> J[Recipient Receives Reply<br/>Under 60 Seconds]
+```
+
 ## Features
 
 - **Sub-1-minute response times:** Combines 15-second background polling with instant HTTP ping triggers from `cron-job.org`.
@@ -57,3 +72,85 @@ sri-email-assistant/
 ├── README.md                 # Project documentation
 ├── agent.py                  # Health server, Gmail polling loop, safety checks & Gemini replies
 └── requirements.txt          # Python dependencies
+```
+
+## Local setup and commands
+
+### 1. Clone the repository
+
+```bash
+git clone [https://github.com/maheshkn452-hub/sri-email-assistant.git](https://github.com/maheshkn452-hub/sri-email-assistant.git)
+cd sri-email-assistant
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+Create a `.env` file in the root directory (never commit this file—it is ignored by `.gitignore`):
+
+```text
+GEMINI_API_KEY=your_gemini_api_key_here
+GOOGLE_CREDENTIALS_JSON=your_oauth_client_credentials_json
+GOOGLE_TOKEN_JSON=your_production_oauth_token_json
+```
+
+### 5. Generate a permanent `token.json` locally
+
+Ensure your Google Cloud Console **OAuth consent screen / Audience** status is set to **In production** and 2-Step Verification (2SV) is enabled on your Google account.
+
+```bash
+rm -f token.json
+python3 agent.py
+```
+
+1. Sign in via the browser prompt using `<your-gmail-address>` (if shown an unverified app notice, select **Advanced → Go to ... (unsafe) → Allow**).
+2. Press `Ctrl + C` once the terminal confirms the assistant is active.
+3. Copy the newly generated token to your clipboard (macOS):
+
+```bash
+cat token.json | pbcopy
+```
+
+### 6. Push updates to GitHub
+
+```bash
+git add .
+git commit -m "Describe your change"
+git push
+```
+
+## Cloud deployment (Render + cron-job.org)
+
+1. Connect the repository to a **Web Service** on **Render** (Docker runtime).
+2. Navigate to **Environment** in the Render dashboard and add the required environment variables:
+   - `GEMINI_API_KEY`
+   - `GOOGLE_CREDENTIALS_JSON`
+   - `GOOGLE_TOKEN_JSON` (paste the contents generated in **In production** mode)
+3. Click **Save, rebuild, and deploy** and verify the logs display:
+   `Polling every 15s + instant HTTP ping checks.`
+4. In [console.cron-job.org](https://console.cron-job.org), create a job pointing to your Render service URL:
+   - **Schedule:** Every `1 minute`
+   - **Enable job:** Switched **ON** and saved
+
+## Limitations and future improvements
+
+- **Render free monthly hours (750 hrs/month):** Keeping a single web service awake 24/7 uses ~720–744 hours/month, so `sri-email-assistant` should remain the only continuously pinged free service on that Render account.
+- **OAuth token invalidation triggers:** While the Production refresh token does not expire after 7 days, changing the Google account password or revoking third-party access requires regenerating `token.json` once and updating `GOOGLE_TOKEN_JSON` on Render.
+- **Gemini free-tier quota:** Routine inbox polling uses the Gmail API only; Gemini quota is only consumed when an unread non-automated email arrives.
+- **Planned enhancements:** Integrate the **Google Calendar API** directly into `agent.py` so SRI can check real-time availability and schedule meetings automatically.
+
+---
+
+**Project status:** Deployed & running 24/7 on Render.
