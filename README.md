@@ -1,5 +1,19 @@
 # SRI — Autonomous AI Email Assistant
 
+## Use as an AI Agent Skill (Agensi)
+
+Want to use **Sri Email Assistant** directly inside **Claude Code, Codex CLI, Cursor, or Gemini CLI**?
+
+It's available as a security-verified skill on Agensi:
+
+**[Get Sri Email Assistant on Agensi](https://www.agensi.io/skills/sri-email-assistant)**
+
+- Automated Gmail triage (skips newsletters & no-reply clutter)
+- Prompt-injection defense (`<untrusted_email>` guardrails)
+- Context-aware reply drafting via your own Gemini API key & Gmail OAuth 2.0
+- Flags sensitive emails (money, contracts) for human review
+
+
 **Personal AI Automation Project | Python · Gmail API · Gemini API · Docker · Render · cron-job.org**
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB) ![LLM](https://img.shields.io/badge/Model-Gemini%203.5--flash-4285F4) ![Hosting](https://img.shields.io/badge/Hosting-Render-46E3B7) ![Status](https://img.shields.io/badge/Status-Live%2024%2F7-287745)
@@ -25,19 +39,6 @@ Hosted on Render and kept continuously awake via 1-minute HTTP health checks fro
 2. **Automated filtering & safety checks:** Skips automated senders (such as `no-reply@accounts.google.com`), prevents reply loops, and checks incoming content for prompt injection before calling the LLM.
 3. **LLM response generation:** Routes legitimate unread messages to `gemini-3.5-flash` (with built-in model fallbacks) to generate accurate, context-aware email replies.
 4. **Permanent OAuth 2.0 authentication:** Runs in Google Cloud **Production** mode with 2-Step Verification enabled so the OAuth refresh token never hits the 7-day Testing expiration limit.
-
-## Use as an AI Agent Skill (Agensi)
-
-Want to use **Sri Email Assistant** directly inside **Claude Code, Codex CLI, Cursor, or Gemini CLI**?
-
-It's available as a security-verified skill on Agensi:
-
-**[Get Sri Email Assistant on Agensi](https://www.agensi.io/skills/sri-email-assistant)**
-
-- Automated Gmail triage (skips newsletters & no-reply clutter)
-- Prompt-injection defense (`<untrusted_email>` guardrails)
-- Context-aware reply drafting via your own Gemini API key & Gmail OAuth 2.0
-- Flags sensitive emails (money, contracts) for human review
 
 ## Architecture Diagram
 
