@@ -1,5 +1,9 @@
 # SRI — Autonomous AI Email Assistant
 
+**Personal AI Automation Project | Python · Gmail API · Gemini API · Docker · Render · cron-job.org**
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB) ![LLM](https://img.shields.io/badge/Model-Gemini%203.5--flash-4285F4) ![Hosting](https://img.shields.io/badge/Hosting-Render-46E3B7) ![Status](https://img.shields.io/badge/Status-Live%2024%2F7-287745)
+
 ## Use as an AI Agent Skill (Agensi)
 
 Want to use **Sri Email Assistant** directly inside **Claude Code, Codex CLI, Cursor, or Gemini CLI**?
@@ -13,10 +17,6 @@ It's available as a security-verified skill on Agensi:
 - Context-aware reply drafting via your own Gemini API key & Gmail OAuth 2.0
 - Flags sensitive emails (money, contracts) for human review
 
-
-**Personal AI Automation Project | Python · Gmail API · Gemini API · Docker · Render · cron-job.org**
-
-![Python](https://img.shields.io/badge/Python-3.11-3776AB) ![LLM](https://img.shields.io/badge/Model-Gemini%203.5--flash-4285F4) ![Hosting](https://img.shields.io/badge/Hosting-Render-46E3B7) ![Status](https://img.shields.io/badge/Status-Live%2024%2F7-287745)
 
 | Project information | Details |
 |---|---|
